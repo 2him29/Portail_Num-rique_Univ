@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portail Administration</title>
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="dash-wrap admin">
+    <header class="dash-header admin">
+      <div class="container">
+        <div class="flex">
+          <div class="brand">
+            <div class="brand-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><h1>Portail Administration</h1><p class="sub"><%= user.name %> • <%= user.external_id %></p></div>
+          </div>
+          <form method="post" action="/logout"><button type="submit" class="btn-logout">Déconnexion</button></form>
+        </div>
+      </div>
+    </header>
+
+    <div class="dash-body">
+      <div class="container">
+        <% if (flash && flash.done) { %><div class="alert alert-success">Enregistré.</div><% } %>
+        <% if (flash && flash.err) { %><div class="alert alert-danger">Erreur.</div><% } %>
+
+        <div class="tabs-scroll">
+          <div class="tabs-list">
+            <a class="tabs-trigger <%= activeTab === 'overview' ? 'active' : '' %>" href="?tab=overview">Tableau de bord</a>
+            <a class="tabs-trigger <%= activeTab === 'users' ? 'active' : '' %>" href="?tab=users">Utilisateurs</a>
+            <a class="tabs-trigger <%= activeTab === 'courses' ? 'active' : '' %>" href="?tab=courses">Cours</a>
+            <a class="tabs-trigger <%= activeTab === 'requests' ? 'active' : '' %>" href="?tab=requests">Demandes</a>
+            <a class="tabs-trigger <%= activeTab === 'absences' ? 'active' : '' %>" href="?tab=absences">Absences</a>
+            <a class="tabs-trigger <%= activeTab === 'announcements' ? 'active' : '' %>" href="?tab=announcements">Annonces</a>
+          </div>
+        </div>
+
+        <div class="tab-content">
+          <div class="tab-pane" style="display:<%= activeTab === 'overview' ? 'block' : 'none' %>;">
+            <div class="grid-4" style="margin-bottom:1.5rem;">
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Étudiants</div><div class="stat-value"><%= stats.total_students || 0 %></div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Enseignants</div><div class="stat-value"><%= stats.total_teachers || 0 %></div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Demandes en attente</div><div class="stat-value"><%= stats.pending_requests || 0 %></div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Urgentes</div><div class="stat-value"><%= stats.urgent_requests || 0 %></div></div></div>
+            </div>
+            <div class="card"><div class="card-header">Résumé</div><div class="card-body">Gérez utilisateurs, cours, demandes, absences et annonces via les onglets.</div></div>
+          </div>
+
+          <div class="tab-pane" style="display:<%= activeTab === 'users' ? 'block' : 'none' %>;">
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-header">Ajouter un utilisateur</div>
+              <div class="card-body">
+                <form method="post" action="/admin/users">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem;margin-bottom:1rem;">
+                    <div class="form-group"><label>ID</label><input type="text" name="external_id" class="form-control" placeholder="STU001" required></div>
+                    <div class="form-group"><label>Nom</label><input type="text" name="full_name" class="form-control" required></div>
+                    <div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" required></div>
+                    <div class="form-group"><label>Mot de passe</label><input type="password" name="password" class="form-control" required></div>
+                    <div class="form-group"><label>Rôle</label><select name="role" class="form-select" required><option value="student">Étudiant</option><option value="teacher">Enseignant</option><option value="admin">Admin</option></select></div>
+                    <div class="form-group"><label>Département</label><select name="department_id" class="form-select"><option value="">--</option><% (departments||[]).forEach(function(d){ %><option value="<%= d.id %>"><%= d.name %></option><% }); %></select></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary admin">Créer</button>
+                </form>
+              </div>
+            </div>
+            <div class="card"><div class="card-header">Utilisateurs</div><div class="card-body p-0">
+              <% if (users.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Département</th><th>Actif</th></tr></thead><tbody><% users.forEach(function(u){ %><tr><td><%= u.external_id %></td><td><%= u.full_name %></td><td><%= u.email %></td><td><span class="badge badge-secondary"><%= u.role %></span></td><td><%= u.department_name || '-' %></td><td><%= u.is_active ? 'Oui' : 'Non' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding:1rem 1.5rem;margin:0;color:var(--muted-foreground);">Aucun utilisateur.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane" style="display:<%= activeTab === 'courses' ? 'block' : 'none' %>;">
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-header">Ajouter un cours</div>
+              <div class="card-body">
+                <form method="post" action="/admin/courses">
+                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;margin-bottom:1rem;">
+                    <div class="form-group"><label>Code</label><input type="text" name="code" class="form-control" placeholder="INF301" required></div>
+                    <div class="form-group"><label>Nom</label><input type="text" name="name" class="form-control" required></div>
+                    <div class="form-group"><label>Coef.</label><input type="number" name="coefficient" class="form-control" value="1"></div>
+                    <div class="form-group"><label>Semestre</label><select name="semester" class="form-select" required><option value="S1">S1</option><option value="S2">S2</option></select></div>
+                    <div class="form-group"><label>Classe</label><input type="text" name="class_name" class="form-control" placeholder="Master 1"></div>
+                    <div class="form-group"><label>Enseignant</label><select name="teacher_id" class="form-select"><option value="">--</option><% (users||[]).filter(function(u){ return u.role==='teacher'; }).forEach(function(u){ %><option value="<%= u.id %>"><%= u.full_name %></option><% }); %></select></div>
+                  </div>
+                  <button type="submit" class="btn btn-primary admin">Créer</button>
+                </form>
+              </div>
+            </div>
+            <div class="card"><div class="card-header">Cours</div><div class="card-body p-0">
+              <% if (courses.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Code</th><th>Nom</th><th>Coef.</th><th>Sem.</th><th>Étudiants</th><th>Enseignants</th></tr></thead><tbody><% courses.forEach(function(c){ %><tr><td><%= c.code %></td><td><%= c.name %></td><td><%= c.coefficient %></td><td><%= c.semester %></td><td><%= c.students_count %></td><td><%= c.teachers || '-' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding:1rem 1.5rem;margin:0;color:var(--muted-foreground);">Aucun cours.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane" style="display:<%= activeTab === 'requests' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Demandes administratives</div><div class="card-body p-0">
+              <% if (requests.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Étudiant</th><th>Type</th><th>Statut</th><th>Priorité</th><th>Date</th><th>Action</th></tr></thead><tbody><% requests.forEach(function(r){ %><tr>
+                <td><%= r.student_name %> (<%= r.external_id %>)</td><td><%= r.request_type %></td>
+                <td><span class="badge <%= r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-warning' %>"><%= r.status %></span></td>
+                <td><%= r.priority %></td><td><%= r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR') : '-' %></td>
+                <td>
+                  <% if (r.status === 'pending' || r.status === 'in_progress') { %>
+                  <form method="post" action="/admin/requests/<%= r.id %>" style="display:inline;"><input type="hidden" name="status" value="approved"><button type="submit" class="btn btn-sm btn-success">OK</button></form>
+                  <form method="post" action="/admin/requests/<%= r.id %>" style="display:inline; margin-left:4px;"><input type="hidden" name="status" value="rejected"><button type="submit" class="btn btn-sm btn-danger">Refuser</button></form>
+                  <% } else { %>—<% } %>
+                </td>
+              </tr><% }); %></tbody></table></div><% } else { %><p style="padding:1rem 1.5rem;margin:0;color:var(--muted-foreground);">Aucune demande.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane" style="display:<%= activeTab === 'absences' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Absences</div><div class="card-body p-0">
+              <% if (absences.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Étudiant</th><th>Cours</th><th>Date</th><th>Justifiée</th><th>Action</th></tr></thead><tbody><% absences.forEach(function(a){ %><tr>
+                <td><%= a.student_name %> (<%= a.external_id %>)</td><td><%= a.course_name %></td><td><%= a.session_date %></td>
+                <td><%= a.is_justified ? 'Oui' : 'Non' %></td>
+                <td><form method="post" action="/admin/absences/<%= a.id %>" style="display:inline;"><input type="hidden" name="is_justified" value="1"><button type="submit" class="btn btn-sm btn-success">Justifier</button></form></td>
+              </tr><% }); %></tbody></table></div><% } else { %><p style="padding:1rem 1.5rem;margin:0;color:var(--muted-foreground);">Aucune absence.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane" style="display:<%= activeTab === 'announcements' ? 'block' : 'none' %>;">
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-header">Publier une annonce</div>
+              <div class="card-body">
+                <form method="post" action="/admin/announcements">
+                  <div style="display:grid;grid-template-columns:1fr auto auto;gap:1rem;margin-bottom:1rem;">
+                    <div class="form-group"><label>Titre</label><input type="text" name="title" class="form-control" required></div>
+                    <div class="form-group"><label>Priorité</label><select name="priority" class="form-select"><option value="low">Faible</option><option value="medium" selected>Moyenne</option><option value="high">Haute</option></select></div>
+                    <div class="form-group"><label>Destinataires</label><select name="target" class="form-select"><option value="all">Tous</option><option value="students">Étudiants</option><option value="teachers">Enseignants</option></select></div>
+                  </div>
+                  <div class="form-group"><label>Contenu</label><textarea name="content" class="form-control" rows="3" required></textarea></div>
+                  <button type="submit" class="btn btn-primary admin">Publier</button>
+                </form>
+              </div>
+            </div>
+            <div class="card"><div class="card-header">Annonces récentes</div><div class="card-body p-0">
+              <% if (announcements.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Titre</th><th>Priorité</th><th>Par</th><th>Date</th></tr></thead><tbody><% announcements.forEach(function(a){ %><tr><td><%= a.title %></td><td><%= a.priority %></td><td><%= a.created_by_name %></td><td><%= a.created_at ? new Date(a.created_at).toLocaleDateString('fr-FR') : '-' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding:1rem 1.5rem;margin:0;color:var(--muted-foreground);">Aucune annonce.</p><% } %>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

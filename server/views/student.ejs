@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portail Étudiant</title>
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="dash-wrap student">
+    <header class="dash-header student">
+      <div class="container">
+        <div class="flex">
+          <div class="brand">
+            <div class="brand-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+            <div>
+              <h1>Portail Étudiant</h1>
+              <p class="sub"><%= user.name %> • <%= user.external_id %></p>
+            </div>
+          </div>
+          <form method="post" action="/logout"><button type="submit" class="btn-logout">Déconnexion</button></form>
+        </div>
+      </div>
+    </header>
+
+    <div class="dash-body">
+      <div class="container">
+        <% if (flash && flash.done) { %><div class="alert alert-success">Enregistré.</div><% } %>
+        <% if (flash && flash.err) { %><div class="alert alert-danger">Erreur.</div><% } %>
+
+        <div class="tabs-scroll">
+          <div class="tabs-list">
+            <a class="tabs-trigger <%= activeTab === 'overview' ? 'active' : '' %>" href="?tab=overview">Aperçu</a>
+            <a class="tabs-trigger <%= activeTab === 'grades' ? 'active' : '' %>" href="?tab=grades">Notes</a>
+            <a class="tabs-trigger <%= activeTab === 'schedule' ? 'active' : '' %>" href="?tab=schedule">Emploi du temps</a>
+            <a class="tabs-trigger <%= activeTab === 'assignments' ? 'active' : '' %>" href="?tab=assignments">Devoirs</a>
+            <a class="tabs-trigger <%= activeTab === 'materials' ? 'active' : '' %>" href="?tab=materials">Supports</a>
+            <a class="tabs-trigger <%= activeTab === 'requests' ? 'active' : '' %>" href="?tab=requests">Demandes</a>
+            <a class="tabs-trigger <%= activeTab === 'announcements' ? 'active' : '' %>" href="?tab=announcements">Annonces</a>
+          </div>
+        </div>
+
+        <div class="tab-content">
+          <div class="tab-pane <%= activeTab === 'overview' ? 'active' : '' %>" style="display: <%= activeTab === 'overview' ? 'block' : 'none' %>;">
+            <div class="grid-4" style="margin-bottom: 1.5rem;">
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Moyenne</div><div class="stat-value"><%= average %>/20</div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Notes</div><div class="stat-value"><%= grades.length %></div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Cours (EDT)</div><div class="stat-value"><%= schedule.length %></div></div></div>
+              <div class="card stat-card"><div class="card-body"><div class="stat-label">Devoirs</div><div class="stat-value"><%= assignments.length %></div></div></div>
+            </div>
+            <div class="card"><div class="card-header">Résumé</div><div class="card-body">Consultez vos notes, emploi du temps et devoirs via les onglets.</div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'grades' ? 'active' : '' %>" style="display: <%= activeTab === 'grades' ? 'block' : 'none' %>;">
+            <div class="card" style="margin-bottom: 1rem;"><div class="card-header">Moyenne générale <%= average %>/20</div></div>
+            <div class="card"><div class="card-header">Mes notes</div><div class="card-body p-0">
+              <% if (grades.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Matière</th><th>Note</th><th>Coeff.</th><th>Type</th></tr></thead><tbody><% grades.forEach(function(g) { %><tr><td><%= g.course_name %></td><td><%= g.grade %></td><td><%= g.coefficient %></td><td><%= g.evaluation_type %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucune note.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'schedule' ? 'active' : '' %>" style="display: <%= activeTab === 'schedule' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Emploi du temps</div><div class="card-body p-0">
+              <% if (schedule.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Jour</th><th>Horaire</th><th>Cours</th><th>Salle</th></tr></thead><tbody><% schedule.forEach(function(s) { %><tr><td><%= s.day_of_week %></td><td><%= s.start_time %>–<%= s.end_time %></td><td><%= s.course_name %></td><td><%= s.room || '-' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucun créneau.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'assignments' ? 'active' : '' %>" style="display: <%= activeTab === 'assignments' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Mes devoirs</div><div class="card-body p-0">
+              <% if (assignments.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Devoir</th><th>Cours</th><th>Échéance</th><th>Points</th><th>Statut</th></tr></thead><tbody><% assignments.forEach(function(a) { %><tr><td><%= a.title %></td><td><%= a.course_name %></td><td><%= a.due_date %></td><td><%= a.points %></td><td><span class="badge <%= a.submission_status === 'submitted' ? 'badge-success' : 'badge-warning' %>"><%= a.submission_status || 'À faire' %></span></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucun devoir.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'materials' ? 'active' : '' %>" style="display: <%= activeTab === 'materials' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Supports de cours</div><div class="card-body p-0">
+              <% if (materials.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Titre</th><th>Cours</th><th>Type</th><th>Date</th></tr></thead><tbody><% materials.forEach(function(m) { %><tr><td><%= m.title %></td><td><%= m.course_name %></td><td><%= m.file_type || '-' %></td><td><%= m.created_at ? new Date(m.created_at).toLocaleDateString('fr-FR') : '-' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucun support.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'requests' ? 'active' : '' %>" style="display: <%= activeTab === 'requests' ? 'block' : 'none' %>;">
+            <div class="card" style="margin-bottom: 1rem;">
+              <div class="card-header">Nouvelle demande</div>
+              <div class="card-body">
+                <form method="post" action="/student/requests">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div class="form-group"><label>Type</label><select name="request_type" class="form-select" required><option value="attestation">Attestation</option><option value="releve">Relevé de notes</option><option value="stage">Convention de stage</option><option value="justificatif">Justificatif</option><option value="other">Autre</option></select></div>
+                    <div class="form-group"><label>Priorité</label><select name="priority" class="form-select"><option value="normal">Normal</option><option value="urgent">Urgent</option></select></div>
+                  </div>
+                  <div class="form-group"><label>Message</label><textarea name="message" class="form-control" rows="2"></textarea></div>
+                  <button type="submit" class="btn btn-primary student">Soumettre</button>
+                </form>
+              </div>
+            </div>
+            <div class="card"><div class="card-header">Mes demandes</div><div class="card-body p-0">
+              <% if (requests.length) { %><div class="table-wrap"><table class="table"><thead><tr><th>Type</th><th>Statut</th><th>Priorité</th><th>Date</th></tr></thead><tbody><% requests.forEach(function(r) { %><tr><td><%= r.request_type %></td><td><span class="badge <%= r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-warning' %>"><%= r.status %></span></td><td><%= r.priority %></td><td><%= r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR') : '-' %></td></tr><% }); %></tbody></table></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucune demande.</p><% } %>
+            </div></div>
+          </div>
+
+          <div class="tab-pane <%= activeTab === 'announcements' ? 'active' : '' %>" style="display: <%= activeTab === 'announcements' ? 'block' : 'none' %>;">
+            <div class="card"><div class="card-header">Annonces</div><div class="card-body p-0">
+              <% if (announcements.length) { %><div class="list-group"><% announcements.forEach(function(a) { %><div class="list-group-item"><span class="badge badge-secondary" style="margin-right: 0.5rem;"><%= a.priority %></span><strong><%= a.title %></strong><br><small style="color: var(--muted-foreground);"><%= a.created_at ? new Date(a.created_at).toLocaleDateString('fr-FR') : '' %></small><p style="margin: 0.25rem 0 0;"><%= a.content %></p></div><% }); %></div><% } else { %><p style="padding: 1rem 1.5rem; margin: 0; color: var(--muted-foreground);">Aucune annonce.</p><% } %>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

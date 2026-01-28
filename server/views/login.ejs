@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion – Portail Universitaire</title>
+  <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="login-page">
+    <div class="w-full" style="max-width: 56rem; width: 100%;">
+      <div class="login-hero">
+        <div class="icon-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <h1>Portail Universitaire</h1>
+        <p class="lead">Bienvenue sur votre plateforme numérique universitaire</p>
+      </div>
+
+      <% if (!selectedRole) { %>
+      <div class="login-cards">
+        <a href="?role=student" class="a-card">
+          <div class="login-card student">
+            <div class="icon-wrap"><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div></div>
+            <h5>Étudiant</h5>
+            <p>Accédez à vos notes, emplois du temps et services</p>
+          </div>
+        </a>
+        <a href="?role=teacher" class="a-card">
+          <div class="login-card teacher">
+            <div class="icon-wrap"><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div></div>
+            <h5>Enseignant</h5>
+            <p>Gérez vos cours, notes et plannings</p>
+          </div>
+        </a>
+        <a href="?role=admin" class="a-card">
+          <div class="login-card admin">
+            <div class="icon-wrap"><div><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div></div>
+            <h5>Administration</h5>
+            <p>Administrez la plateforme et les utilisateurs</p>
+          </div>
+        </a>
+      </div>
+      <% } else { %>
+      <div class="login-form-wrap">
+        <div class="login-form-card">
+          <div class="card-head">
+            <div class="icon-wrap" style="background: <%= selectedRole === 'student' ? 'var(--blue-100)' : selectedRole === 'teacher' ? 'var(--green-100)' : 'var(--purple-100)' %>; color: <%= selectedRole === 'student' ? 'var(--blue-600)' : selectedRole === 'teacher' ? 'var(--green-600)' : 'var(--purple-600)' %>; border-radius: 9999px; padding: 1rem; display: inline-flex;">
+              <% if (selectedRole === 'student') { %><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><% } else if (selectedRole === 'teacher') { %><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><% } else { %><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><% } %>
+            </div>
+            <h5>Espace <%= selectedRole === 'student' ? 'Étudiant' : selectedRole === 'teacher' ? 'Enseignant' : 'Administration' %></h5>
+            <p class="desc">Connectez-vous à votre compte</p>
+          </div>
+          <div class="card-body">
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+            <form method="post" action="/login">
+              <input type="hidden" name="role" value="<%= selectedRole %>">
+              <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="votre.email@universite.fr" required>
+              </div>
+              <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+              </div>
+              <div class="btn-group">
+                <a href="/login" class="btn btn-outline" style="flex:1;">Retour</a>
+                <button type="submit" class="btn btn-primary" style="flex:1; background: var(--foreground); color: #fff;">Se connecter</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>
