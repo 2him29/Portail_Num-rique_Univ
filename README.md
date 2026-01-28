@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Portail Numérique Universitaire
 
 Application MVC (Express + EJS + MySQL) : espaces **Étudiant**, **Enseignant**, **Administrateur**.
@@ -41,3 +42,6 @@ Choisir le rôle sur la page de login, puis saisir email + mot de passe.
 
 Le fichier **`database/schema-phpmyadmin.sql`** contient tout le script (tables + seeds + démo).  
 Ouvrir phpMyAdmin → onglet SQL → coller le contenu → Exécuter.
+=======
+# Portail_Num-rique_Univ
+>>>>>>> 47168590ed72d47e695967b243d3ed743d51dd29
